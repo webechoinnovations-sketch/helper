@@ -1,51 +1,259 @@
+// // const mongoose = require("mongoose");
+
+// // const orderItemSchema = new mongoose.Schema(
+// //   {
+// //     product: {
+// //       type: mongoose.Schema.Types.ObjectId,
+// //       ref: "Price",
+// //       required: true,
+// //     },
+// //     name: {
+// //       type: String,
+// //       required: true,
+// //     },
+// //     image: {
+// //       type: String,
+// //       default: "",
+// //     },
+// //     unitPrice: {
+// //       type: Number,
+// //       required: true,
+// //     },
+// //     quantity: {
+// //       type: Number,
+// //       required: true,
+// //       min: 1,
+// //     },
+// //     price: {
+// //       type: Number,
+// //       required: true,
+// //     },
+// //   },
+// //   { _id: false }
+// // );
+
+// // const OrderSchema = new mongoose.Schema(
+// //   {
+// //     user: {
+// //       type: mongoose.Schema.Types.ObjectId,
+// //       ref: "User",
+// //       required: true,
+// //     },
+
+// //     userName: {
+// //       type: String,
+// //       required: true,
+// //     },
+
+// //     // ─── Multi-product items array ───
+// //     items: {
+// //       type: [orderItemSchema],
+// //       required: true,
+// //       validate: {
+// //         validator: (arr) => arr.length > 0,
+// //         message: "Order mein kam se kam ek item hona chahiye",
+// //       },
+// //     },
+
+// //     // ─── Total price of all items ───
+// //     totalPrice: {
+// //       type: Number,
+// //       required: true,
+// //     },
+
+// //     address: {
+// //       name:    { type: String },
+// //       phone:   { type: String },
+// //       street:  { type: String },
+// //       city:    { type: String },
+// //       state:   { type: String },
+// //       pincode: { type: String },
+// //     },
+
+// //     status: {
+// //       type: String,
+// //       enum: ["placed", "confirmed", "shipped", "delivered", "cancelled"],
+// //       default: "placed",
+// //     },
+
+// //     paymentMode: {
+// //       type: String,
+// //       enum: ["cash", "online", "cod"],
+// //       default: "cash",
+// //     },
+
+// //     assignedRider: {
+// //       type: mongoose.Schema.Types.ObjectId,
+// //       ref: "Rider",
+// //       default: null,
+// //     },
+// //   },
+// //   { timestamps: true }
+// // );
+
+// // module.exports = mongoose.model("Order", OrderSchema);
+
+// const mongoose = require("mongoose");
+
+// const orderItemSchema = new mongoose.Schema(
+//   {
+//     product: {
+//       type: mongoose.Schema.Types.ObjectId,
+//       ref: "Price",
+//       required: true,
+//     },
+//     name:      { type: String, required: true },
+//     image:     { type: String, default: "" },
+//     unitPrice: { type: Number, required: true },
+//     quantity:  { type: Number, required: true, min: 1 },
+//     price:     { type: Number, required: true },
+//   },
+//   { _id: false }
+// );
+
+// const OrderSchema = new mongoose.Schema(
+//   {
+//     user:     { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+//     userName: { type: String, required: true },
+
+//     items: {
+//       type: [orderItemSchema],
+//       required: true,
+//       validate: {
+//         validator: (arr) => arr.length > 0,
+//         message: "Order mein kam se kam ek item hona chahiye",
+//       },
+//     },
+
+//     totalPrice: { type: Number, required: true },
+
+//     address: {
+//       name:    { type: String },
+//       phone:   { type: String },
+//       street:  { type: String },
+//       city:    { type: String },
+//       state:   { type: String },
+//       pincode: { type: String },
+//     },
+
+//     status: {
+//       type: String,
+//       enum: ["placed", "confirmed", "shipped", "delivered", "cancelled"],
+//       default: "placed",
+//     },
+
+//     paymentMode: {
+//       type: String,
+//       enum: ["cash", "online", "cod"],
+//       default: "cash",
+//     },
+
+//     // ─── Payment Tracking ───────────────────────────────
+//     // Admin manually enter karta hai kitna payment mila
+//     paidAmount: {
+//       type: Number,
+//       default: 0,
+//       min: 0,
+//     },
+
+//     // Auto-calculated: totalPrice - paidAmount
+//     // Virtual field hai — save nahi hota, on-the-fly calculate hota hai
+//     // pendingAmount: totalPrice - paidAmount
+
+//     // Payment status — auto set hoti hai paidAmount ke basis pe
+//     paymentStatus: {
+//       type: String,
+//       enum: ["unpaid", "partial", "paid"],
+//       default: "unpaid",
+//     },
+
+//     // Optional note for payment (e.g. "UPI ref: 123", "Cash collected by rider")
+//     paymentNote: {
+//       type: String,
+//       default: "",
+//     },
+//     // ────────────────────────────────────────────────────
+
+//     assignedRider: {
+//       type: mongoose.Schema.Types.ObjectId,
+//       ref: "Rider",
+//       default: null,
+//     },
+//   },
+//   {
+//     timestamps: true,
+//     toJSON:    { virtuals: true },
+//     toObject:  { virtuals: true },
+//   }
+// );
+
+// // ── Virtual: pendingAmount ──────────────────────────────
+// OrderSchema.virtual("pendingAmount").get(function () {
+//   return Math.max(0, (this.totalPrice || 0) - (this.paidAmount || 0));
+// });
+
+// // ── Pre-save: auto update paymentStatus ────────────────
+// OrderSchema.pre("save", function (next) {
+//   const paid    = this.paidAmount   || 0;
+//   const total   = this.totalPrice   || 0;
+
+//   if (paid <= 0)          this.paymentStatus = "unpaid";
+//   else if (paid >= total) this.paymentStatus = "paid";
+//   else                    this.paymentStatus = "partial";
+
+//   next();
+// });
+
+// module.exports = mongoose.model("Order", OrderSchema);
+
+
+
 const mongoose = require("mongoose");
 
+/* ================= ORDER ITEM ================= */
 const orderItemSchema = new mongoose.Schema(
   {
     product: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Price",
       required: true,
     },
-    name: {
+
+    // 🔥 किस model से आया है
+    productModel: {
       type: String,
+      enum: ["Price", "VendorProduct"],
       required: true,
     },
-    image: {
+
+    // 🔥 admin ya vendor
+    ownerType: {
       type: String,
-      default: "",
-    },
-    unitPrice: {
-      type: Number,
+      enum: ["admin", "vendor"],
       required: true,
     },
-    quantity: {
-      type: Number,
-      required: true,
-      min: 1,
+
+    // 🔥 vendor product हो तो vendor id
+    vendorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Vendor",
+      default: null,
     },
-    price: {
-      type: Number,
-      required: true,
-    },
+
+    name:      { type: String, required: true },
+    image:     { type: String, default: "" },
+    unitPrice: { type: Number, required: true },
+    quantity:  { type: Number, required: true, min: 1 },
+    price:     { type: Number, required: true },
   },
   { _id: false }
 );
 
+/* ================= ORDER ================= */
 const OrderSchema = new mongoose.Schema(
   {
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
+    user:     { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    userName: { type: String, required: true },
 
-    userName: {
-      type: String,
-      required: true,
-    },
-
-    // ─── Multi-product items array ───
     items: {
       type: [orderItemSchema],
       required: true,
@@ -55,11 +263,7 @@ const OrderSchema = new mongoose.Schema(
       },
     },
 
-    // ─── Total price of all items ───
-    totalPrice: {
-      type: Number,
-      required: true,
-    },
+    totalPrice: { type: Number, required: true },
 
     address: {
       name:    { type: String },
@@ -82,13 +286,55 @@ const OrderSchema = new mongoose.Schema(
       default: "cash",
     },
 
+    /* ================= PAYMENT ================= */
+
+    paidAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    paymentStatus: {
+      type: String,
+      enum: ["unpaid", "partial", "paid"],
+      default: "unpaid",
+    },
+
+    paymentNote: {
+      type: String,
+      default: "",
+    },
+
+    /* ================= RIDER ================= */
+
     assignedRider: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Rider",
       default: null,
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    toJSON:   { virtuals: true },
+    toObject: { virtuals: true },
+  }
 );
+
+/* ================= VIRTUAL ================= */
+OrderSchema.virtual("pendingAmount").get(function () {
+  return Math.max(0, (this.totalPrice || 0) - (this.paidAmount || 0));
+});
+
+/* ================= PRE SAVE ================= */
+OrderSchema.pre("save", function (next) {
+  const paid  = this.paidAmount || 0;
+  const total = this.totalPrice || 0;
+
+  if (paid <= 0) this.paymentStatus = "unpaid";
+  else if (paid >= total) this.paymentStatus = "paid";
+  else this.paymentStatus = "partial";
+
+  next();
+});
 
 module.exports = mongoose.model("Order", OrderSchema);
