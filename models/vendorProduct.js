@@ -94,4 +94,4 @@ const vendorProductSchema = new mongoose.Schema(
 
 module.exports =
   mongoose.models.VendorProduct ||
-  mongoose.model("VendorProduct", vendorProductSchema);
+  mongoose.model("VendorProduct", vendorProductSchema);   
