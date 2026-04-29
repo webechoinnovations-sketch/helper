@@ -21,10 +21,9 @@ app.use(express.urlencoded({ extended: true }));
 ================================ */
 const allowedOrigins = [
   "http://localhost:3000",
-  "https://palegoldenrod-toad-265062.hostingersite.com",
-  "https://sg-overseas.vercel.app",
+ 
   "http://localhost:3001",
-   "https://foodhelperadmin-5ayq.vercel.app",
+   ,
 ];
 
 app.use(
@@ -133,3 +132,4 @@ mongoose
     console.error("❌ MongoDB connection failed:", err.message);
     process.exit(1);
   });
+ 
