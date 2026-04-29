@@ -119,7 +119,7 @@ app.use((err, req, res, next) => {
 /* ================================
    CONNECT DATABASE & START SERVER
 ================================ */
-const PORT = process.env.PORT || 7000;
+const PORT = process.env.PORT || 7004;
 
 mongoose
   .connect(process.env.MONGODB_URI)
